@@ -14,6 +14,8 @@ use parent qw{Perl::Critic::Policy::InputOutput::RequireCheckedIOOpen};
 
 =head1 SYNOPSIS
 
+    my $path;
+
     sub slurp {
         my $fh = IO::File->new( $_[0], 'r' ) or die "$_[0]: $!";
         local $/;
