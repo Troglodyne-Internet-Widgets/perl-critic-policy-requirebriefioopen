@@ -108,6 +108,9 @@ my $scope = scope_of( $variable, $elem );
 
 The node whose end destroys a lexical, as seen from an element: the block that
 declares it with `my`, or the `if` or loop statement whose condition does.
+The declaration is the nearest of the statements that
+["statements\_before" in Perl::Critic::Policy::InputOutput::RequireCheckedIOOpen](https://metacpan.org/pod/Perl%3A%3ACritic%3A%3APolicy%3A%3AInputOutput%3A%3ARequireCheckedIOOpen#statements_before)
+returns.
 Undef when the scope never ends in time: the variable is a lexical of the
 file, a `state` or package variable, or declared nowhere that can be seen.
 
