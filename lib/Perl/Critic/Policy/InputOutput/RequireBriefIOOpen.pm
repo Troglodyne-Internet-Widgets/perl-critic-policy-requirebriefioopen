@@ -178,6 +178,9 @@ sub handle_of {
 
 The node whose end destroys a lexical, as seen from an element: the block that
 declares it with C<my>, or the C<if> or loop statement whose condition does.
+The declaration is the nearest of the statements that
+L<Perl::Critic::Policy::InputOutput::RequireCheckedIOOpen/statements_before>
+returns.
 Undef when the scope never ends in time: the variable is a lexical of the
 file, a C<state> or package variable, or declared nowhere that can be seen.
 
@@ -187,13 +190,10 @@ sub scope_of {
     my ( $variable, $elem ) = @_;
 
     my $declaration;
-    for ( my $node = $elem; $node && !$declaration; $node = $node->parent ) {
-        for ( my $at = $node; $at; $at = $at->sprevious_sibling ) {
-            next if !$at->isa('PPI::Statement::Variable');
-            next if !any { $_ eq $variable } $at->variables;
-            $declaration = $at;
-            last;
-        }
+    foreach my $statement ( Perl::Critic::Policy::InputOutput::RequireCheckedIOOpen::statements_before($elem) ) {
+        next if !$statement->isa('PPI::Statement::Variable') || !any { $_ eq $variable } $statement->variables;
+        $declaration = $statement;
+        last;
     }
     return if !$declaration || !$LEXICAL{ $declaration->type };
 
