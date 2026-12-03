@@ -129,6 +129,15 @@ line `$end_line`, closes the handle, returns or takes it over, as
 Whether one element lets a handle go.  ["let\_go\_within"](#let_go_within) asks it of each
 element in range.
 
+# BUGS
+
+Please report any bugs or feature requests on the bugtracker website
+[https://github.com/Troglodyne-Internet-Widgets/perl-critic-policy-requirebriefioopen/issues](https://github.com/Troglodyne-Internet-Widgets/perl-critic-policy-requirebriefioopen/issues)
+
+When submitting a bug or request, please include a test-file or a
+patch to an existing test-file that illustrates the bug or desired
+feature.
+
 # AUTHORS
 
 Current Maintainers:
