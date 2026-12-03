@@ -79,11 +79,44 @@ policies the same.
 `lines`, and those of
 [Perl::Critic::Policy::InputOutput::RequireCheckedIOOpen](https://metacpan.org/pod/Perl%3A%3ACritic%3A%3APolicy%3A%3AInputOutput%3A%3ARequireCheckedIOOpen).
 
+Returns a list of four HashRefs, the description of each parameter that
+Perl::Critic reads.
+
+```perl
+my @parameters = $policy->supported_parameters;
+```
+
 ### default\_severity
+
+High: a handle that stays open holds its file, its lock or its socket.
+
+Returns Int, the `$SEVERITY_HIGH` of [Perl::Critic::Utils](https://metacpan.org/pod/Perl%3A%3ACritic%3A%3AUtils).
+
+```perl
+my $severity = $policy->default_severity;
+```
 
 ### default\_themes
 
+`maintenance`.
+
+Returns a list of strings, the names of the themes.
+
+```perl
+my @themes = $policy->default_themes;
+```
+
 ### violates
+
+One violation for each handle that is not let go within `lines` lines of
+the call that opens it, as ["Let go in time"](#let-go-in-time) says.
+
+Returns a list of Perl::Critic::Violation objects: one when the word is the
+method of such a call, and none otherwise.
+
+```perl
+my @violations = $policy->violates($word);
+```
 
 ## FUNCTIONS
 
@@ -98,7 +131,9 @@ my $variable = handle_of($first);
 The scalar that a call opens, from the first element of the call, which
 ["opener\_at" in Perl::Critic::Policy::InputOutput::RequireCheckedIOOpen](https://metacpan.org/pod/Perl%3A%3ACritic%3A%3APolicy%3A%3AInputOutput%3A%3ARequireCheckedIOOpen#opener_at) returns:
 `$fh` for `my $fh = IO::File->new(...)` and for `$fh->open(...)`.
-Undef for a handle that this policy does not follow.
+
+Returns Str, the name of the variable with its sigil, or undef for a handle
+that this policy does not follow.
 
 ### scope\_of
 
@@ -111,8 +146,10 @@ declares it with `my`, or the `if` or loop statement whose condition does.
 The declaration is the nearest of the statements that
 ["statements\_before" in Perl::Critic::Policy::InputOutput::RequireCheckedIOOpen](https://metacpan.org/pod/Perl%3A%3ACritic%3A%3APolicy%3A%3AInputOutput%3A%3ARequireCheckedIOOpen#statements_before)
 returns.
-Undef when the scope never ends in time: the variable is a lexical of the
-file, a `state` or package variable, or declared nowhere that can be seen.
+
+Returns a PPI::Node object, or undef when the scope never ends in time: the
+variable is a lexical of the file, a `state` or package variable, or declared
+nowhere that can be seen.
 
 ### let\_go\_within
 
@@ -124,10 +161,18 @@ Whether anything in a scope, after the statement of the opener and by the
 line `$end_line`, closes the handle, returns or takes it over, as
 ["Let go in time"](#let-go-in-time) says.
 
+Returns 1 when something does, and 0 otherwise.
+
 ### lets\_go
 
 Whether one element lets a handle go.  ["let\_go\_within"](#let_go_within) asks it of each
 element in range.
+
+Returns 1 when the element lets the handle go, and 0 otherwise.
+
+```perl
+my $let_go = lets_go( '$fh', $elem );
+```
 
 # BUGS
 

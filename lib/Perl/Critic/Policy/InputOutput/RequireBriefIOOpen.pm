@@ -96,6 +96,11 @@ Readonly::Hash my %STORES   => map { $_ => 1 } qw{ push unshift splice };
 C<lines>, and those of
 L<Perl::Critic::Policy::InputOutput::RequireCheckedIOOpen>.
 
+Returns a list of four HashRefs, the description of each parameter that
+Perl::Critic reads.
+
+    my @parameters = $policy->supported_parameters;
+
 =cut
 
 sub supported_parameters {
@@ -114,14 +119,37 @@ sub supported_parameters {
 
 =head3 default_severity
 
-=head3 default_themes
+High: a handle that stays open holds its file, its lock or its socket.
+
+Returns Int, the C<$SEVERITY_HIGH> of L<Perl::Critic::Utils>.
+
+    my $severity = $policy->default_severity;
 
 =cut
 
 sub default_severity { return $SEVERITY_HIGH }
-sub default_themes   { return qw{ maintenance } }
+
+=head3 default_themes
+
+C<maintenance>.
+
+Returns a list of strings, the names of the themes.
+
+    my @themes = $policy->default_themes;
+
+=cut
+
+sub default_themes { return qw{ maintenance } }
 
 =head3 violates
+
+One violation for each handle that is not let go within C<lines> lines of
+the call that opens it, as L</Let go in time> says.
+
+Returns a list of Perl::Critic::Violation objects: one when the word is the
+method of such a call, and none otherwise.
+
+    my @violations = $policy->violates($word);
 
 =cut
 
@@ -150,7 +178,9 @@ The steps of C<violates>, for its tests.
 The scalar that a call opens, from the first element of the call, which
 L<Perl::Critic::Policy::InputOutput::RequireCheckedIOOpen/opener_at> returns:
 C<$fh> for C<< my $fh = IO::File->new(...) >> and for C<< $fh->open(...) >>.
-Undef for a handle that this policy does not follow.
+
+Returns Str, the name of the variable with its sigil, or undef for a handle
+that this policy does not follow.
 
 =cut
 
@@ -181,8 +211,10 @@ declares it with C<my>, or the C<if> or loop statement whose condition does.
 The declaration is the nearest of the statements that
 L<Perl::Critic::Policy::InputOutput::RequireCheckedIOOpen/statements_before>
 returns.
-Undef when the scope never ends in time: the variable is a lexical of the
-file, a C<state> or package variable, or declared nowhere that can be seen.
+
+Returns a PPI::Node object, or undef when the scope never ends in time: the
+variable is a lexical of the file, a C<state> or package variable, or declared
+nowhere that can be seen.
 
 =cut
 
@@ -213,6 +245,8 @@ Whether anything in a scope, after the statement of the opener and by the
 line C<$end_line>, closes the handle, returns or takes it over, as
 L</Let go in time> says.
 
+Returns 1 when something does, and 0 otherwise.
+
 =cut
 
 sub let_go_within {
@@ -236,6 +270,10 @@ sub let_go_within {
 
 Whether one element lets a handle go.  L</let_go_within> asks it of each
 element in range.
+
+Returns 1 when the element lets the handle go, and 0 otherwise.
+
+    my $let_go = lets_go( '$fh', $elem );
 
 =cut
 
